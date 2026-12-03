@@ -72,6 +72,33 @@
           background: #20342A;
           color: #F7F3EA
         }
+      
+        /* 모바일 정리 (2026-12-04) — 721px 이상 데스크톱·태블릿은 그대로 */
+        #lc-menu-btn, #lc-cta-m { display: none }
+        @media (max-width: 720px) {
+          #lc-nav > div { padding: 10px 20px !important; gap: 10px !important }
+          #lc-nav > div > a:first-child img { width: 78px !important }
+          #lc-cta-m { display: inline-flex; align-items: center; margin-left: auto; background: var(--deep); color: var(--bg); border-radius: 100px; padding: 10px 16px; font-size: 13px; font-weight: 600; line-height: 1.2; transition: transform 140ms ease-out }
+          #lc-cta-m:active { transform: scale(.97) }
+          #lc-menu-btn { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 140ms ease-out }
+          #lc-menu-btn:active { transform: scale(.94) }
+          #lc-menu-btn i { display: block; width: 22px; height: 1.5px; border-radius: 2px; background: var(--fg); transition: transform 280ms cubic-bezier(.32,.72,0,1) }
+          #lc-nav.open #lc-menu-btn i:first-child { transform: translateY(3.75px) rotate(45deg) }
+          #lc-nav.open #lc-menu-btn i:last-child { transform: translateY(-3.75px) rotate(-45deg) }
+          #lc-nav.open { background: #F7F3EA !important; border-bottom-color: rgba(32,52,42,.18) !important }
+          #lc-links { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; gap: 0 !important; padding: 4px 20px 24px; background: #F7F3EA; border-bottom: 1px solid rgba(32,52,42,.18); max-height: calc(100vh - 96px); overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity 200ms ease-out, transform 320ms cubic-bezier(.32,.72,0,1), visibility 0s linear 320ms }
+          #lc-nav.open #lc-links { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms ease-out, transform 320ms cubic-bezier(.32,.72,0,1), visibility 0s }
+          #lc-links > a:not([target]) { font-size: 17px !important; letter-spacing: -.01em !important; padding: 15px 2px; border-bottom: 1px solid rgba(32,52,42,.12) }
+          #lc-links > a[target] { margin-top: 12px; text-align: center; padding: 14px 20px !important; font-size: 15px !important }
+          #lc-root [id] { scroll-margin-top: 72px }
+          .lc-btns > a { flex: 1 1 140px; text-align: center; padding-left: 18px !important; padding-right: 18px !important }
+          .lc-btns > a:active { transform: scale(.97) }
+          .lc-sec-h { font-size: 22px !important; letter-spacing: .07em !important }
+        }
+        @media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+          #lc-links, #lc-nav.open #lc-links { transform: none; transition: opacity 150ms ease, visibility 0s }
+          #lc-menu-btn i { transition: none }
+        }
       </style>
     </helmet>
 
@@ -84,7 +111,9 @@
           style="max-width:1180px;margin:0 auto;padding:14px clamp(22px,5vw,80px);display:flex;align-items:center;justify-content:space-between;gap:20px">
           <a href="index.html" aria-label="Le Cochon" style="display:block;flex:none"><img src="imgs/le_cochon_logo.png"
               alt="Le Cochon" style="display:block;width:104px;height:auto" /></a>
-          <div
+          <a id="lc-cta-m" href="https://app.catchtable.co.kr/ct/shop/lecochon" target="_blank" rel="noopener">캐치테이블</a>
+          <button id="lc-menu-btn" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="lc-links"><i></i><i></i></button>
+          <div id="lc-links"
             style="display:flex;align-items:center;gap:clamp(12px,1.8vw,24px);flex-wrap:wrap;justify-content:flex-end">
             <a href="index.html" style="color:var(--fg);font-size:14px;font-weight:500">홈</a>
             <a href="Menu.html" style="color:var(--fg);font-size:14px;font-weight:500">코스</a>
@@ -174,7 +203,7 @@
       <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="6">
         <section style="max-width:1020px;margin:0 auto;padding:clamp(48px,7vw,92px) clamp(22px,5vw,80px) 0">
           <div style="text-align:center;padding-bottom:clamp(24px,3vw,40px)">
-            <h2
+            <h2 class="lc-sec-h"
               style="font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(26px,3.4vw,40px);letter-spacing:.14em;text-transform:uppercase;margin:0">
               {{ sec.en }}</h2>
             <div
@@ -337,6 +366,21 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     const nav = document.getElementById('lc-nav');
+    // 모바일 메뉴 열고 닫기 (2026-12-04)
+    const mBtn = document.getElementById('lc-menu-btn');
+    if (nav && mBtn) {
+      const closeMenu = () => { nav.classList.remove('open'); mBtn.setAttribute('aria-expanded', 'false'); };
+      mBtn.addEventListener('click', (e) => { e.stopPropagation(); const o = nav.classList.toggle('open'); mBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+      document.querySelectorAll('#lc-links a').forEach((a) => a.addEventListener('click', closeMenu));
+      document.addEventListener('click', (e) => { if (!nav.contains(e.target)) closeMenu(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+      const mq = window.matchMedia('(min-width: 721px)');
+      if (mq.addEventListener) mq.addEventListener('change', closeMenu);
+    }
+    if (window.matchMedia('(hover: none)').matches) {
+      document.querySelectorAll('[data-cap]').forEach((c) => { if (c.textContent.indexOf('마우스') > -1) c.textContent = '메뉴 이름을 누르면 사진이 바뀝니다'; });
+    }
+
     const onScroll = () => {
       if (!nav) return;
       const s = window.scrollY > 40;
